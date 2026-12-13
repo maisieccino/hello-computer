@@ -61,6 +61,7 @@ unless is_work?
   brew "go"
   brew "golang-migrate"
   brew "lavat"
+  brew "llama.cpp"
   brew "pass-cli"
   brew "postgresql@17", restart_service: :changed, link: true
   brew "postgis" # Geospatial data in postgresql
@@ -89,4 +90,6 @@ unless is_work?
   brew "mpv"
   brew "yt-dlp"
   tap "protonpass/tap"
+  tap "anomalyco/tap"
+  brew "opencode-v2"
 end
