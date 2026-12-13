@@ -14,7 +14,7 @@ local M = {
 		shadow = "rgba(1a1a1aee)",
 	},
 	keys = {
-		modifier = "L_ALT",
+		modifier = "ALT",
 	},
 }
 

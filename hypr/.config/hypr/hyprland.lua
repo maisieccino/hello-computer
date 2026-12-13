@@ -30,7 +30,7 @@ end
 hl.config({
 	general = {
 		gaps_in = 5,
-		gaps_out = { 5, 10, 20, 10 },
+		gaps_out = { top = 5, left = 10, right = 10, bottom = 10 },
 		border_size = 5,
 		col = {
 			active_border = {
@@ -115,7 +115,7 @@ hl.config({
 hl.config({
 	input = {
 		kb_layout = "gb",
-		kl_variant = "mac",
+		kb_variant = "mac",
 		follow_mouse = true,
 
 		natural_scroll = true,
@@ -138,43 +138,41 @@ end
 
 ---@alias bind dispatcher|[dispatcher,HL.BindOptions]
 ---@type table<string,bind>
-local binds = {
+local mod_binds = {
 	["Space"] = hl.dsp.exec_cmd(settings.programs.launcher),
-	["return"] = hl.dsp.exec_cmd(settings.programs.terminal),
+	["Return"] = hl.dsp.exec_cmd(settings.programs.terminal),
 	["Q"] = hl.dsp.window.close(),
 	["E"] = hl.dsp.exec_cmd(settings.programs.file_manager),
 	["V"] = hl.dsp.window.float({ action = "toggle" }),
 	["P"] = hl.dsp.window.pseudo({ action = "toggle" }),
 	["H"] = hl.dsp.layout("togglesplit"),
 	["T"] = hl.dsp.group.toggle(),
-	["tab"] = hl.dsp.group.next(),
-	["SHIFT + tab"] = hl.dsp.group.prev(),
+	["Tab"] = hl.dsp.group.next(),
+	["SHIFT + Tab"] = hl.dsp.group.prev(),
 	["CONTROL + Q"] = hl.dsp.exec_cmd("hyprlock"),
 	["SHIFT + M"] = hl.dsp.exec_cmd("~/bin/powermenu.sh"),
 	["SHIFT + F"] = hl.dsp.window.fullscreen({ action = "toggle" }),
-	-- Movement
+	-- -- Movement
 	["J"] = hl.dsp.focus({ direction = "left" }),
 	["K"] = hl.dsp.focus({ direction = "down" }),
 	["L"] = hl.dsp.focus({ direction = "up" }),
-	["semicolon"] = hl.dsp.focus({ direction = "right" }),
+	["Semicolon"] = hl.dsp.focus({ direction = "right" }),
 	["SHIFT + J"] = hl.dsp.window.move({ direction = "left" }),
 	["SHIFT + K"] = hl.dsp.window.move({ direction = "down" }),
 	["SHIFT + L"] = hl.dsp.window.move({ direction = "up" }),
-	["SHIFT + semicolon"] = hl.dsp.window.move({ direction = "right" }),
-	-- Float + pin window (e.g. picture-in-picture)
+	["SHIFT + Semicolon"] = hl.dsp.window.move({ direction = "right" }),
+	-- -- Float + pin window (e.g. picture-in-picture)
 	["SHIFT + P"] = function()
 		hl.dsp.window.float({ action = "toggle" })
 		hl.dsp.window.pin({ action = "toggle" })
 	end,
-	-- Scratchpad
+	-- -- Scratchpad
 	["S"] = hl.dsp.workspace.toggle_special("scratch"),
 	["SHIFT + S"] = function()
 		hl.dsp.window.float()
 		hl.dsp.window.move({ workspace = "special:scratch" })
 	end,
 	-- Mouse actions
-	["mouse_down"] = hl.dsp.focus({ workspace = "e+1" }),
-	["mouse_up"] = hl.dsp.focus({ workspace = "e-1" }),
 	["mouse:272"] = {
 		hl.dsp.window.drag(),
 		{ mouse = true },
@@ -183,6 +181,12 @@ local binds = {
 		hl.dsp.window.resize(),
 		{ mouse = true },
 	},
+	["mouse_down"] = hl.dsp.focus({ workspace = "e+1" }),
+	["mouse_up"] = hl.dsp.focus({ workspace = "e-1" }),
+	["SHIFT + T"] = hl.dsp.exec_cmd("swaync-client -t"),
+}
+---@type table<string,bind>
+local binds = {
 	-- Multimedia keys
 	["XF86AudioRaiseVolume"] = {
 		hl.dsp.exec_cmd("pamixer -i 5"),
@@ -201,7 +205,6 @@ local binds = {
 	["XF86AudioPrev"] = hl.dsp.exec_cmd("playerctl previous"),
 	["XF86AudioNext"] = hl.dsp.exec_cmd("playerctl next"),
 	["SUPER + 3"] = hl.dsp.exec_cmd("wtype ##"),
-	["SHIFT + T"] = hl.dsp.exec_cmd("swaync-client -t"),
 	["SHIFT + Print"] = hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'),
 	["Print"] = hl.dsp.exec_cmd("grim - | swappy -f -"),
 	["code:51"] = hl.dsp.exec_cmd("proton-pass"),
@@ -210,15 +213,23 @@ local binds = {
 -- Workspace binds
 for i = 1, 10 do
 	local key = i % 10
-	binds[key] = hl.dsp.focus({ workspace = i })
-	binds["SHIFT +" .. key] = hl.dsp.window.move({ workspace = i })
+	mod_binds[key] = hl.dsp.focus({ workspace = i })
+	mod_binds["SHIFT + " .. key] = hl.dsp.window.move({ workspace = i })
 end
 
-for keys, bind in pairs(binds) do
+for keys, bind in pairs(mod_binds) do
 	if type(bind) == "table" then
 		bind_mod(keys, bind[1], bind[2])
+	else
+		bind_mod(keys, bind)
 	end
-	bind_mod(keys, bind)
+end
+for keys, bind in pairs(binds) do
+	if type(bind) == "table" then
+		hl.bind(keys, bind[1], bind[2])
+	else
+		hl.bind(keys, bind)
+	end
 end
 
 -- Window rules
